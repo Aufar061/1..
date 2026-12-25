@@ -1,0 +1,63 @@
+const messageState = document.getElementById("messageState");
+const heart = document.querySelector(".heart");
+const message = document.querySelector(".message");
+const container = document.querySelector(".container");
+const bgm = document.getElementById("bgm");
+
+let isAnimating = false;
+
+messageState.addEventListener("change", () => {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    if (messageState.checked) {
+        // OPEN
+        message.classList.remove("closed", "closeNor");
+        message.classList.add("openNor");
+        message.style.overflowY = "hidden";
+
+        heart.classList.remove("closeHer");
+        heart.classList.add("openHer");
+        container.classList.add("is-open");
+
+        if (bgm) {
+            bgm.play().catch(() => {});
+        }
+
+        const onOpenEnd = (event) => {
+            if (event.animationName !== "openmsg") return;
+            message.removeEventListener("animationend", onOpenEnd);
+            message.style.height = "70vh";
+            message.style.paddingTop = window.matchMedia("(max-width: 600px)").matches ? "18px" : "20px";
+            message.style.paddingBottom = window.matchMedia("(max-width: 600px)").matches ? "18px" : "20px";
+            message.style.overflowY = "auto";
+            isAnimating = false;
+        };
+        message.addEventListener("animationend", onOpenEnd);
+    } else {
+        // CLOSE
+        message.classList.remove("openNor");
+        message.classList.add("closeNor");
+        message.style.overflowY = "hidden";
+
+        heart.classList.remove("openHer");
+        heart.classList.add("closeHer");
+        container.classList.remove("is-open");
+
+        const onCloseEnd = (event) => {
+            if (event.animationName !== "closemsg") return;
+            message.removeEventListener("animationend", onCloseEnd);
+
+            message.classList.remove("closeNor");
+            message.classList.add("closed");
+            message.style.height = "";
+            message.style.paddingTop = "";
+            message.style.paddingBottom = "";
+            message.style.overflowY = "";
+
+            heart.classList.remove("closeHer");
+            isAnimating = false;
+        };
+        message.addEventListener("animationend", onCloseEnd);
+    }
+});

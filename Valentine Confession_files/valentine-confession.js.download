@@ -1,0 +1,30 @@
+const messageState = document.getElementById("messageState");
+const heart = document.querySelector(".heart");
+const message = document.querySelector(".message");
+const container = document.querySelector(".container");
+const instruction = document.querySelector(".instruction");
+const bgm = document.getElementById("bgm");
+
+messageState.addEventListener("change", () => {
+    if (messageState.checked) {
+        container.classList.add("is-open");
+        message.classList.remove("closed");
+        message.classList.add("openNor");
+        heart.classList.add("openHer");
+
+        // Start the music after the visitor's click (browser autoplay policy).
+        if (bgm) {
+            bgm.play().catch(() => {});
+        }
+
+        message.addEventListener("animationend", function onMessageOpen(event) {
+            if (event.animationName !== "openmsg") return;
+            message.removeEventListener("animationend", onMessageOpen);
+            message.style.height = "70vh";
+            message.style.paddingTop = "20px";
+            message.style.paddingBottom = "20px";
+            message.style.overflowY = "auto";
+        });
+    }
+});
+
